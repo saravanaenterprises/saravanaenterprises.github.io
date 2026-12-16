@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "PSR Group",
+  "short_name": "Attendance",
+  "description": "Employee attendance app for AI Expert Works, 5 Elements Entertainment, Arena Animation Anna Nagar, Nila Comics and BIGAIM. Punch in and out with selfie and location, view your attendance calendar, apply for leave and permission.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f7",
+  "theme_color": "#0f6e63",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/home.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "Punch in with selfie and location" },
+    { "src": "screenshots/calendar.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "Monthly attendance calendar" },
+    { "src": "screenshots/admin.png", "sizes": "780x1560", "type": "image/png", "form_factor": "narrow", "label": "Admin: today's muster and approvals" }
+  ]
+}
