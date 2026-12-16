@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.bigaim.attendance",
+    "sha256_cert_fingerprints": ["PASTE_SHA256_FINGERPRINT_FROM_PLAY_CONSOLE_HERE"]
+  }
+}]
