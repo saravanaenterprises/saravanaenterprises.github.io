@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>PSR Group</title>
+<meta name="theme-color" content="#0f6e63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PSR Group">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- ================= LOGIN ================= -->
+  <section id="screen-login" class="screen hidden">
+    <div class="login-wrap">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="30" fill="#0f6e63"/><circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-width="3"/><path d="M32 18v14l9 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h1 id="login-title">PSR Group</h1>
+        <p class="muted">AI Expert Works · 5E · Arena · Nila Comics · BIGAIM</p>
+      </div>
+      <form id="login-form" class="card">
+        <div id="api-url-block" class="hidden">
+          <label>Server URL <span class="muted">(from the Google Sheet: Attendance menu → Web App URL)</span></label>
+          <input id="api-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+        </div>
+        <label>Employee code</label>
+        <input id="login-code" type="text" autocapitalize="characters" autocomplete="username" placeholder="e.g. AIEW-001" required>
+        <label>PIN</label>
+        <input id="login-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" placeholder="••••" required>
+        <p class="muted small">First time? Your PIN is the last 4 digits of your registered phone number.</p>
+        <button class="btn primary block" type="submit">Sign in</button>
+        <p id="login-error" class="error hidden"></p>
+      </form>
+      <p class="muted small center">Install: Android → menu ⋮ → <b>Add to Home screen</b> · iPhone → Share → <b>Add to Home Screen</b></p>
+    </div>
+  </section>
+
+  <!-- ================= MAIN ================= -->
+  <section id="screen-main" class="screen hidden">
+    <header class="topbar">
+      <div>
+        <div id="hdr-name" class="hdr-name">—</div>
+        <div id="hdr-sub" class="hdr-sub">—</div>
+      </div>
+      <div id="net-badge" class="badge hidden">offline</div>
+    </header>
+
+    <main id="pages">
+      <!-- HOME -->
+      <div id="page-home" class="page">
+        <div class="card today">
+          <div class="row between">
+            <div><div class="muted small">Today</div><div id="today-date" class="big">—</div></div>
+            <div id="today-status" class="status-pill">—</div>
+          </div>
+          <div class="row times">
+            <div><div class="muted small">IN</div><div id="today-in" class="time">--:--</div></div>
+            <div><div class="muted small">OUT</div><div id="today-out" class="time">--:--</div></div>
+            <div><div class="muted small">Worked</div><div id="today-worked" class="time">—</div></div>
+          </div>
+          <div id="today-remarks" class="muted small"></div>
+        </div>
+
+        <button id="punch-btn" class="punch">
+          <span id="punch-label">PUNCH IN</span>
+          <span id="punch-sub" class="small">camera + location</span>
+        </button>
+        <input id="selfie-input" type="file" accept="image/*" capture="user" class="hidden">
+        <div id="punch-msg" class="center small"></div>
+        <div id="queue-msg" class="center small warn hidden"></div>
+
+        <div class="chips">
+          <div class="chip"><div class="chip-val" id="bal-cl">–</div><div class="chip-lbl">CL balance</div></div>
+          <div class="chip"><div class="chip-val" id="bal-perm">–</div><div class="chip-lbl">Permission left</div></div>
+          <div class="chip"><div class="chip-val" id="bal-grace">–</div><div class="chip-lbl">Grace days left</div></div>
+        </div>
+        <div class="card small muted" id="rules-text"></div>
+      </div>
+
+      <!-- CALENDAR -->
+      <div id="page-calendar" class="page hidden">
+        <div class="row between month-nav">
+          <button class="btn icon" id="cal-prev">‹</button>
+          <div id="cal-title" class="big">—</div>
+          <button class="btn icon" id="cal-next">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="legend">
+          <span><i class="dot present"></i>Present</span><span><i class="dot half_day"></i>Half</span>
+          <span><i class="dot absent"></i>Absent</span><span><i class="dot leave"></i>Leave</span>
+          <span><i class="dot holiday"></i>Holiday/Off</span><span><i class="dot incomplete"></i>Missing punch</span>
+        </div>
+        <div id="cal-summary" class="card small"></div>
+        <div id="cal-detail" class="card hidden"></div>
+      </div>
+
+      <!-- REQUESTS -->
+      <div id="page-requests" class="page hidden">
+        <div class="segment" id="req-seg">
+          <button data-k="leave" class="on">Leave</button>
+          <button data-k="permission">Permission</button>
+          <button data-k="regularisation">Regularise</button>
+        </div>
+
+        <form id="form-leave" class="card req-form">
+          <div class="row gap">
+            <div class="grow"><label>From</label><input type="date" name="from" required></div>
+            <div class="grow"><label>To</label><input type="date" name="to" required></div>
+          </div>
+          <label class="check"><input type="checkbox" name="halfDay"> Half day (single date)</label>
+          <label>Reason</label><input type="text" name="reason" placeholder="optional" maxlength="200">
+          <button class="btn primary block" type="submit">Apply for CL</button>
+        </form>
+
+        <form id="form-permission" class="card req-form hidden">
+          <label>Date</label><input type="date" name="date" required>
+          <label>Type</label>
+          <select name="kind"><option value="late_in">Coming late</option><option value="early_out">Leaving early</option></select>
+          <label>Minutes</label>
+          <select name="minutes"><option>15</option><option>30</option><option>45</option><option>60</option></select>
+          <label>Reason</label><input type="text" name="reason" placeholder="optional" maxlength="200">
+          <button class="btn primary block" type="submit">Apply for permission</button>
+        </form>
+
+        <form id="form-regularisation" class="card req-form hidden">
+          <label>Date</label><input type="date" name="date" required>
+          <div class="row gap">
+            <div class="grow"><label>Actual IN</label><input type="time" name="inTime"></div>
+            <div class="grow"><label>Actual OUT</label><input type="time" name="outTime"></div>
+          </div>
+          <label>Reason</label><input type="text" name="reason" placeholder="e.g. forgot to punch, at client shoot" required maxlength="200">
+          <button class="btn primary block" type="submit">Request regularisation</button>
+        </form>
+
+        <div id="req-msg" class="center small"></div>
+        <h3>My requests</h3>
+        <div id="req-list"></div>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="page-admin" class="page hidden">
+        <div class="segment" id="adm-seg">
+          <button data-k="today" class="on">Today</button>
+          <button data-k="approvals">Approvals <span id="adm-pending-n" class="count hidden"></span></button>
+          <button data-k="payroll">Payroll</button>
+          <button data-k="team">Team</button>
+        </div>
+        <div class="row gap admin-filters">
+          <select id="adm-company" class="grow"></select>
+          <input type="date" id="adm-date" class="grow">
+          <input type="month" id="adm-month" class="grow hidden">
+        </div>
+
+        <div id="adm-today"><div id="muster-list"></div></div>
+        <div id="adm-approvals" class="hidden"><div id="approval-list"></div></div>
+        <div id="adm-payroll" class="hidden">
+          <div class="row gap">
+            <button class="btn primary grow" id="payroll-gen">Generate</button>
+            <button class="btn grow" id="payroll-csv" disabled>Download CSV</button>
+            <button class="btn danger grow" id="payroll-lock" disabled>Lock month</button>
+          </div>
+          <p class="muted small">Generate recomputes the month and writes a <b>Payroll_&lt;company&gt;_&lt;month&gt;</b> tab in the Google Sheet.</p>
+          <div id="payroll-table" class="table-wrap"></div>
+        </div>
+        <div id="adm-team" class="hidden"><div id="team-list"></div></div>
+      </div>
+
+      <!-- MORE -->
+      <div id="page-more" class="page hidden">
+        <div class="card">
+          <div id="more-profile"></div>
+        </div>
+        <form id="form-pin" class="card">
+          <h3>Change PIN</h3>
+          <label>Current PIN</label><input type="password" name="oldPin" inputmode="numeric" required>
+          <label>New PIN (4–6 digits)</label><input type="password" name="newPin" inputmode="numeric" pattern="[0-9]{4,6}" required>
+          <button class="btn block" type="submit">Update PIN</button>
+          <div id="pin-msg" class="small center"></div>
+        </form>
+        <div class="card small muted">
+          <b>Install on your phone</b><br>Android (Chrome): menu ⋮ → Add to Home screen.<br>iPhone (Safari): Share → Add to Home Screen.<br>
+          Allow <b>camera</b> and <b>location</b> when asked — both are needed to punch.
+        </div>
+        <button class="btn block" id="btn-refresh">Refresh data</button>
+        <button class="btn block danger" id="btn-logout">Sign out</button>
+        <p class="muted small center" id="version">v1.0</p>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button data-page="home" class="on"><span class="ico">⌂</span>Home</button>
+      <button data-page="calendar"><span class="ico">▦</span>Calendar</button>
+      <button data-page="requests"><span class="ico">✎</span>Requests</button>
+      <button data-page="admin" id="nav-admin" class="hidden"><span class="ico">★</span>Admin<span id="nav-admin-n" class="count hidden"></span></button>
+      <button data-page="more"><span class="ico">≡</span>More</button>
+    </nav>
+  </section>
+
+  <!-- Modal -->
+  <div id="modal" class="modal hidden"><div class="modal-box"><div id="modal-body"></div></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <div id="busy" class="busy hidden"><div class="spinner"></div><div id="busy-text">Working…</div></div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
